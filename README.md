@@ -97,11 +97,38 @@ The `_appLogoPath` image is displayed 35px tall (its width scales to match), so 
 
 ### Previous / Next Page Links
 
-Set `_enablePrevNextLinks` to `true` to show links to the previous and next pages (in table of contents order) at the bottom of each page. Like any other metadata value, it can also be set for a subset of pages with `fileMetadata` or overridden on an individual page in its YAML front matter, e.g. to only enable the links for articles and not API docs. To change the link labels, override `partials/prevNext.tmpl.partial` in your sub-theme.
+Set `_enablePrevNextLinks` to `true` to show links to the previous and next pages (in table of contents order) at the bottom of each page. It can also be enabled for only some pages, e.g. articles but not API docs (see [Enabling Features for Some Pages](#enabling-features-for-some-pages)). To change the link labels, override `partials/prevNext.tmpl.partial` in your sub-theme.
 
 ### "In This Article" Panel
 
-Set `_enableAffix` to `true` to show an "In this article" panel to the right of the content that lists the page's headings and highlights the section currently being read. It lists the top two heading levels used on the page (`h2`/`h3` for articles, member groups and members for API pages) and stays in view as you scroll. The panel is only shown on screens at least 1400px wide so it doesn't squeeze the content on smaller devices, and it is hidden on pages without any headings. Its width can be changed with the `--affix-width` variable in `styles/config.css`, and like `_enablePrevNextLinks` it can be enabled for a subset of pages with `fileMetadata` or front matter.
+Set `_enableAffix` to `true` to show an "In this article" panel to the right of the content that lists the page's headings and highlights the section currently being read. It lists the top two heading levels used on the page (`h2`/`h3` for articles, member groups and members for API pages) and stays in view as you scroll. The panel is only shown on screens at least 1400px wide so it doesn't squeeze the content on smaller devices, and it is hidden on pages without any headings. Its width can be changed with the `--affix-width` variable in `styles/config.css`, and it can also be enabled for only some pages (see below).
+
+### Enabling Features for Some Pages
+
+Like any other DocFX metadata value, the settings above can be set differently for a subset of pages with `fileMetadata` glob patterns, which override `globalMetadata`. For example, to show the previous / next links on articles but not on API pages, and the "In this article" panel only on API pages:
+
+```json
+"globalMetadata": {
+    "_enablePrevNextLinks": true,
+    "_enableAffix": true
+},
+"fileMetadata": {
+    "_enablePrevNextLinks": {
+        "api/**.yml": false
+    },
+    "_enableAffix": {
+        "articles/**.md": false
+    }
+}
+```
+
+The patterns are relative to the `docfx.json` folder, so adjust `api/` to match your metadata `dest` folder. A setting can also be overridden on an individual markdown page in its YAML front matter:
+
+```yaml
+---
+_enableAffix: false
+---
+```
 
 ### Colors and Layout
 
