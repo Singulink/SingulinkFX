@@ -1143,7 +1143,8 @@ table td p {
     .article-container.with-affix {
         display: flex;
         align-items: flex-start;
-        gap: 40px
+        gap: 40px;
+        clear: both /* A flex container can't overlap the floated contribution link, so it would otherwise be narrowed by its width */
     }
 
     .article-container.with-affix>.article-column {
