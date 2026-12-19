@@ -93,6 +93,8 @@ The following is a sample `docfx.json` global metadata section that demonstrates
 ```
 ![Configuration Areas](./screenshots/configuration.png)
 
+The `_appLogoPath` image is displayed 35px tall (its width scales to match), so use an image at least 70px tall (e.g. 70x70 for a square logo) to keep it sharp on high-DPI / retina displays.
+
 ### Previous / Next Page Links
 
 Set `_enablePrevNextLinks` to `true` to show links to the previous and next pages (in table of contents order) at the bottom of each page. Like any other metadata value, it can also be set for a subset of pages with `fileMetadata` or overridden on an individual page in its YAML front matter, e.g. to only enable the links for articles and not API docs. To change the link labels, override `partials/prevNext.tmpl.partial` in your sub-theme.
