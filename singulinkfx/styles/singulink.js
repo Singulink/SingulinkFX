@@ -40,6 +40,99 @@ function toggleMenu() {
     }
 }
 
+// Previous/next page links (opt-in via the _enablePrevNextLinks metadata flag, which renders the partials/prevNext placeholder).
+//
+// The sidebar TOC is loaded asynchronously by docfx.js, so we wait for it to show up and then link to the pages that come before and after the current
+// page in TOC order. Duplicate entries (e.g. a parent node and its first child pointing at the same page) and external links are skipped.
+
+function setupPrevNextLinks() {
+    const container = document.getElementById('prev-next-links');
+    const sidetoc = document.getElementById('sidetoc');
+
+    if (!container || !sidetoc)
+        return;
+
+    if (document.getElementById('toc')) {
+        renderPrevNextLinks(container);
+        return;
+    }
+
+    const observer = new MutationObserver(function () {
+        if (document.getElementById('toc')) {
+            observer.disconnect();
+            renderPrevNextLinks(container);
+        }
+    });
+
+    observer.observe(sidetoc, { childList: true, subtree: true });
+}
+
+function renderPrevNextLinks(container) {
+    // Matches docfx.js, which treats "page" and "page.html" as the same page. A trailing slash is treated as "index.html".
+    function getPageKey(url) {
+        let path = url.pathname;
+
+        if (path.endsWith('/'))
+            path += 'index.html';
+
+        return url.protocol + '//' + url.host + path.replace(/\.html?$/i, '');
+    }
+
+    function getTitle(a) {
+        return a.getAttribute('title') || a.textContent.trim();
+    }
+
+    const current = new URL(window.location.href);
+    const pages = [];
+    const pagesByKey = new Map();
+
+    document.querySelectorAll('#toc a.sidebar-item[href]').forEach(function (a) {
+        const url = new URL(a.href);
+
+        if (url.protocol !== current.protocol || url.host !== current.host)
+            return;
+
+        const key = getPageKey(url);
+        const existing = pagesByKey.get(key);
+
+        if (existing) {
+            // A parent node that points at the same page as one of its children: use the more specific child title.
+            if (existing.item.contains(a))
+                existing.title = getTitle(a);
+
+            return;
+        }
+
+        const page = { key: key, href: a.href, title: getTitle(a), item: a.closest('li') || a };
+        pagesByKey.set(key, page);
+        pages.push(page);
+    });
+
+    const currentKey = getPageKey(current);
+    const index = pages.findIndex(function (p) { return p.key === currentKey; });
+
+    if (index < 0)
+        return;
+
+    function setLink(selector, page) {
+        const link = container.querySelector(selector);
+
+        if (!link || !page)
+            return false;
+
+        link.href = page.href;
+        link.title = page.title;
+        link.querySelector('.prev-next-title').textContent = page.title;
+        link.hidden = false;
+        return true;
+    }
+
+    const hasPrev = setLink('.prev-link', pages[index - 1]);
+    const hasNext = setLink('.next-link', pages[index + 1]);
+
+    container.hidden = !hasPrev && !hasNext;
+}
+
 // jQuery .deepest(): https://gist.github.com/geraldfullam/3a151078b55599277da4
 
 (function ($) {
@@ -76,6 +169,8 @@ $(function() {
     if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', toggleTheme);
     }
+
+    setupPrevNextLinks();
 
     $('table').each(function(a, tbl) {
         var currentTableRows = $(tbl).find('tbody tr').length;

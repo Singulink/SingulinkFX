@@ -1085,6 +1085,53 @@ table td p {
     padding: 10px
 }
 
+.prev-next-links {
+    display: flex;
+    gap: 16px;
+    margin-block-start: 40px
+}
+
+.prev-next-links[hidden],.prev-next-link[hidden] {
+    display: none
+}
+
+.prev-next-link {
+    display: flex;
+    flex-direction: column;
+    flex: 0 1 calc(50% - 8px);
+    min-width: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--separator-color);
+    border-radius: 6px;
+    color: var(--link-color);
+    text-decoration: none;
+    transition: border-color .15s
+}
+
+.prev-next-link:hover,.prev-next-link:focus {
+    border-color: var(--link-color);
+    color: var(--link-hover-color);
+    text-decoration: none
+}
+
+.prev-next-link.next-link {
+    margin-left: auto;
+    text-align: right
+}
+
+.prev-next-label {
+    font-size: .85em;
+    color: var(--text-color);
+    opacity: .75
+}
+
+.prev-next-title {
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
 .copyright-footer {
     font-size: .85em;
     font-weight: 700;

@@ -1,0 +1,10 @@
+<div id="prev-next-links" class="prev-next-links" role="navigation" aria-label="Previous and next pages" hidden>
+  <a class="prev-next-link prev-link" rel="prev" hidden>
+    <span class="prev-next-label"><i class="bi bi-chevron-left"></i> Previous</span>
+    <span class="prev-next-title"></span>
+  </a>
+  <a class="prev-next-link next-link" rel="next" hidden>
+    <span class="prev-next-label">Next <i class="bi bi-chevron-right"></i></span>
+    <span class="prev-next-title"></span>
+  </a>
+</div>

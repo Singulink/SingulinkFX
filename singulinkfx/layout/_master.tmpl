@@ -56,6 +56,10 @@
                     <article class="content wrap" id="_content" data-uid="{{uid}}">
                       {{!body}}
                     </article>
+
+                    {{#_enablePrevNextLinks}}
+                        {{>partials/prevNext}}
+                    {{/_enablePrevNextLinks}}
                 </div>
 
                 {{#_copyrightFooter}}
