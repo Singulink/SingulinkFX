@@ -7,6 +7,7 @@
     --base-font-size: 16px;
     --smalldevice-base-font-size: 14px; /* Base font size for devices < 1024px */
     --sidebar-width: 400px;
+    --affix-width: 250px; /* Width of the "In this article" panel (only shown on screens >= 1400px wide) */
 }
 
 /* Dark Theme (Default) */

@@ -1,0 +1,4 @@
+<aside id="in-this-article" class="in-this-article" aria-label="{{__global.inThisArticle}}" hidden>
+  <div class="in-this-article-title">{{__global.inThisArticle}}</div>
+  <ul class="in-this-article-list"></ul>
+</aside>

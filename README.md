@@ -11,6 +11,8 @@
 - Empty table columns are removed, so if you don't comment the parameters or return value on some methods then it won't display an empty description column.
 - The table of contents supports 4 levels of items to properly facilitate usage together with the [`separatePages` member layout](https://dotnet.github.io/docfx/reference/docfx-json-reference.html#memberlayout).
 - Contains optional style overrides optimized for displaying articles.
+- Optional "In this article" panel that floats alongside the content on wide screens and highlights the section being read.
+- Optional previous / next page links at the bottom of each page.
 - Includes [Bootstrap Icons](https://icons.getbootstrap.com/).
 
 ### Live Demos
@@ -85,6 +87,7 @@ The following is a sample `docfx.json` global metadata section that demonstrates
     "_disableContribution": false,
     "_disableBreadcrumb": false,
     "_enablePrevNextLinks": false,
+    "_enableAffix": false,
 }
 ```
 ![Configuration Areas](./screenshots/configuration.png)
@@ -92,6 +95,10 @@ The following is a sample `docfx.json` global metadata section that demonstrates
 ### Previous / Next Page Links
 
 Set `_enablePrevNextLinks` to `true` to show links to the previous and next pages (in table of contents order) at the bottom of each page. Like any other metadata value, it can also be set for a subset of pages with `fileMetadata` or overridden on an individual page in its YAML front matter, e.g. to only enable the links for articles and not API docs. To change the link labels, override `partials/prevNext.tmpl.partial` in your sub-theme.
+
+### "In This Article" Panel
+
+Set `_enableAffix` to `true` to show an "In this article" panel to the right of the content that lists the page's headings and highlights the section currently being read. It lists the top two heading levels used on the page (`h2`/`h3` for articles, member groups and members for API pages) and stays in view as you scroll. The panel is only shown on screens at least 1400px wide so it doesn't squeeze the content on smaller devices, and it is hidden on pages without any headings. Its width can be changed with the `--affix-width` variable in `styles/config.css`, and like `_enablePrevNextLinks` it can be enabled for a subset of pages with `fileMetadata` or front matter.
 
 ### Colors and Layout
 

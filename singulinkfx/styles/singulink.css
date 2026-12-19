@@ -226,6 +226,7 @@ a.active,a:active {
     height: 100%;
     overflow-x: hidden;
     overflow-y: hidden;
+    overflow: clip; /* Same as hidden, but doesn't create a scroll container that breaks position: sticky (e.g. the "In this article" panel) */
 }
 
 .footer>h4,.page-title {
@@ -301,7 +302,9 @@ span.sidebar-item {
 .main-panel {
     background-color: var(--main-bg-color);
     flex: 1;
+    min-width: 0; /* Needed with overflow: clip, which (unlike hidden) doesn't zero the flex item's automatic minimum width */
     overflow-x: hidden;
+    overflow-x: clip; /* See .body-content */
 }
 
 .top-navbar {
@@ -1130,6 +1133,77 @@ table td p {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap
+}
+
+.in-this-article {
+    display: none
+}
+
+@media (min-width:1400px) {
+    .article-container.with-affix {
+        display: flex;
+        align-items: flex-start;
+        gap: 40px
+    }
+
+    .article-container.with-affix>.article-column {
+        flex: 1;
+        min-width: 0
+    }
+
+    .in-this-article:not([hidden]) {
+        display: block;
+        flex: 0 0 var(--affix-width);
+        position: sticky;
+        top: 20px;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+        margin-top: 1.5em
+    }
+}
+
+.in-this-article-title {
+    font-size: .8em;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-color);
+    margin-bottom: 8px
+}
+
+.in-this-article-list {
+    list-style: none;
+    margin: 0;
+    padding: 0
+}
+
+article .in-this-article-list li,.in-this-article-list li {
+    margin: 0
+}
+
+.in-this-article-list a {
+    display: block;
+    padding: 4px 0 4px 12px;
+    border-left: 2px solid var(--separator-color);
+    color: var(--text-color);
+    font-size: .9em;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    text-decoration: none
+}
+
+.in-this-article-list li.level2>a {
+    padding-left: 24px;
+    font-size: .85em
+}
+
+.in-this-article-list a:hover,.in-this-article-list a:focus {
+    color: var(--link-hover-color);
+    text-decoration: none
+}
+
+.in-this-article-list a.active {
+    color: var(--sidebar-active-item-color);
+    border-left-color: var(--sidebar-active-item-color)
 }
 
 .copyright-footer {

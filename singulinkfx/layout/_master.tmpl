@@ -53,13 +53,21 @@
                          </div>
                     {{/_disableContribution}}
 
-                    <article class="content wrap" id="_content" data-uid="{{uid}}">
-                      {{!body}}
-                    </article>
+                    <div class="article-container{{#_enableAffix}} with-affix{{/_enableAffix}}">
+                        <div class="article-column">
+                            <article class="content wrap" id="_content" data-uid="{{uid}}">
+                              {{!body}}
+                            </article>
 
-                    {{#_enablePrevNextLinks}}
-                        {{>partials/prevNext}}
-                    {{/_enablePrevNextLinks}}
+                            {{#_enablePrevNextLinks}}
+                                {{>partials/prevNext}}
+                            {{/_enablePrevNextLinks}}
+                        </div>
+
+                        {{#_enableAffix}}
+                            {{>partials/inThisArticle}}
+                        {{/_enableAffix}}
+                    </div>
                 </div>
 
                 {{#_copyrightFooter}}

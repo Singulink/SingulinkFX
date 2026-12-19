@@ -133,6 +133,125 @@ function renderPrevNextLinks(container) {
     container.hidden = !hasPrev && !hasNext;
 }
 
+// "In this article" panel (opt-in via the _enableAffix metadata flag, which renders the partials/inThisArticle placeholder).
+//
+// Lists the top two heading levels used in the article (h2/h3 for conceptual articles, h3/h4 for API pages) and highlights the section currently being
+// read. CSS only shows the panel on wide screens, where it doesn't take too much width away from the content.
+
+function setupInThisArticle() {
+    const panel = document.getElementById('in-this-article');
+    const content = document.getElementById('_content');
+
+    if (!panel || !content)
+        return;
+
+    const allHeadings = Array.from(content.querySelectorAll('h2[id], h3[id], h4[id]'));
+
+    if (allHeadings.length === 0)
+        return;
+
+    const getLevel = h => parseInt(h.tagName.substring(1), 10);
+    const topLevel = Math.min.apply(null, allHeadings.map(getLevel));
+    const headings = allHeadings.filter(h => getLevel(h) <= topLevel + 1);
+    const list = panel.querySelector('.in-this-article-list');
+
+    const links = headings.map(function (h) {
+        // Strip the anchor-js link from the heading text.
+        const clone = h.cloneNode(true);
+        clone.querySelectorAll('.anchorjs-link').forEach(e => e.remove());
+
+        const a = document.createElement('a');
+        a.href = '#' + encodeURIComponent(h.id);
+        a.textContent = clone.textContent.trim();
+
+        const li = document.createElement('li');
+
+        if (getLevel(h) > topLevel)
+            li.className = 'level2';
+
+        li.appendChild(a);
+        list.appendChild(li);
+        return a;
+    });
+
+    panel.hidden = false;
+
+    function getScrollContainer() {
+        for (let e = content.parentElement; e && e !== document.body; e = e.parentElement) {
+            const overflowY = getComputedStyle(e).overflowY;
+
+            if ((overflowY === 'auto' || overflowY === 'scroll') && e.scrollHeight > e.clientHeight)
+                return e;
+        }
+
+        return document.scrollingElement || document.documentElement;
+    }
+
+    let activeIndex = -2;
+    let updateQueued = false;
+
+    function update() {
+        updateQueued = false;
+
+        // Don't bother tracking while the panel is hidden by CSS on narrow screens.
+        if (panel.offsetParent === null)
+            return;
+
+        const threshold = 100;
+        let index = -1;
+
+        for (let i = 0; i < headings.length; i++) {
+            if (headings[i].getBoundingClientRect().top > threshold)
+                break;
+
+            index = i;
+        }
+
+        // Sections at the very end of the page may never scroll up to the threshold, so once we hit the bottom, highlight the last visible heading.
+        const sc = getScrollContainer();
+
+        if (sc.scrollTop > 0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) {
+            for (let i = headings.length - 1; i > index; i--) {
+                if (headings[i].getBoundingClientRect().top < window.innerHeight) {
+                    index = i;
+                    break;
+                }
+            }
+        }
+
+        if (index === activeIndex)
+            return;
+
+        activeIndex = index;
+        links.forEach((a, i) => a.classList.toggle('active', i === index));
+
+        // Keep the active link visible if the panel itself has to scroll (without scrolling the page like scrollIntoView() would).
+        const active = links[index];
+
+        if (active && panel.scrollHeight > panel.clientHeight) {
+            const top = active.offsetTop - panel.offsetTop;
+
+            if (top < panel.scrollTop)
+                panel.scrollTop = top;
+            else if (top + active.offsetHeight > panel.scrollTop + panel.clientHeight)
+                panel.scrollTop = top + active.offsetHeight - panel.clientHeight;
+        }
+    }
+
+    function queueUpdate() {
+        if (!updateQueued) {
+            updateQueued = true;
+            requestAnimationFrame(update);
+        }
+    }
+
+    // Capture scroll events from whichever element actually scrolls the content.
+    document.addEventListener('scroll', queueUpdate, { capture: true, passive: true });
+    window.addEventListener('resize', queueUpdate);
+    window.addEventListener('hashchange', queueUpdate);
+    queueUpdate();
+}
+
 // jQuery .deepest(): https://gist.github.com/geraldfullam/3a151078b55599277da4
 
 (function ($) {
@@ -171,6 +290,7 @@ $(function() {
     }
 
     setupPrevNextLinks();
+    setupInThisArticle();
 
     $('table').each(function(a, tbl) {
         var currentTableRows = $(tbl).find('tbody tr').length;
