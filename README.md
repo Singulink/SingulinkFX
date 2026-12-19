@@ -10,7 +10,7 @@
 - Light and dark theme with toggle (new in v3.1 - thanks [@mitchcapper](https://github.com/mitchcapper)!)
 - Empty table columns are removed, so if you don't comment the parameters or return value on some methods then it won't display an empty description column.
 - The table of contents supports 4 levels of items to properly facilitate usage together with the [`separatePages` member layout](https://dotnet.github.io/docfx/reference/docfx-json-reference.html#memberlayout).
-- Contains optional style overrides optimized for displaying articles.
+- Conceptual (markdown) pages automatically use styles optimized for displaying articles.
 - Optional "In this article" panel that floats alongside the content on wide screens and highlights the section being read.
 - Optional previous / next page links at the bottom of each page.
 - Includes [Bootstrap Icons](https://icons.getbootstrap.com/).
@@ -88,6 +88,7 @@ The following is a sample `docfx.json` global metadata section that demonstrates
     "_disableBreadcrumb": false,
     "_enablePrevNextLinks": false,
     "_enableAffix": false,
+    "_disableArticleStyling": false,
 }
 ```
 ![Configuration Areas](./screenshots/configuration.png)
@@ -110,7 +111,9 @@ The `styles/main.js` file can be used to add your own custom Javascript. The rec
 
 ### Article Styling
 
-Wrap your HTML or markdown in a `<div class="article"></div>` to activate styles that change heading styles and spacing to something more suitable for articles instead of API member docs. Supports up to 5 heading levels (`h1` to `h5` for HTML or `#` to `#####` for markdown).
+Conceptual (markdown) pages automatically use heading styles and spacing that are more suitable for articles than the ones used for API member docs. Supports up to 5 heading levels (`h1` to `h5` for HTML or `#` to `#####` for markdown).
+
+To use the API doc styling on a conceptual page instead, set `_disableArticleStyling` to `true` in its YAML front matter (or for a set of pages with `fileMetadata`, or for all pages in `globalMetadata`). Article styling can also be applied to any HTML or markdown content manually by wrapping it in a `<div class="article"></div>`, which is how it had to be enabled in older versions of the template. Existing wrappers can be removed but are harmless if left in place.
 
 ## Attribution
 

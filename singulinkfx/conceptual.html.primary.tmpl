@@ -1,0 +1,6 @@
+{{!master(layout/_master.tmpl)}}
+{{!Conceptual (markdown) pages get the article styles automatically, without needing a <div class="article"> wrapper in each file.}}
+{{^_disableArticleStyling}}<div class="article">{{/_disableArticleStyling}}
+{{{rawTitle}}}
+{{{conceptual}}}
+{{^_disableArticleStyling}}</div>{{/_disableArticleStyling}}
